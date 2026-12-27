@@ -232,11 +232,11 @@ async function init(){
 `);
 
   const defaultSettings = {
-    school_name: '��. �Ν��� ���"�����.���S - �?�S���S����',
+    school_name: 'أ. هبة الأحمدي - فيزياء',
     wallet_number: '01200528292',
-    wallet_type: '��������"���� 럝��� (�.���?����)',
+    wallet_type: 'اتصالات كاش (محفظة)',
     monthly_price: '200',
-    payment_methods: JSON.stringify(['��������"���� 럝��� (�.���?����)', '���'���<��'])
+    payment_methods: JSON.stringify(['اتصالات كاش (محفظة)', 'كاش'])
   };
   const insSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const [k,v] of Object.entries(defaultSettings)) await insSetting.run(k, v);

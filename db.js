@@ -1,8 +1,8 @@
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const dbUrl = process.env.LIBSQL_URL || process.env.TURSO_DATABASE_URL;
-const dbAuth = process.env.LIBSQL_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN;
+const dbUrl = process.env.LIBSQL_URL || process.env.TURSO_DATABASE_URL || 'libsql://physics-school-ziad2233.aws-ap-northeast-1.turso.io';
+const dbAuth = process.env.LIBSQL_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTgzMzU4MzUsImlkIjoiMDFhMmI1MmEtMWEwMS03Yzc5LWE0ZGMtZDZjYjZjMjhhNDU0Iiwia2lkIjoiMEhZRHl4M281bmNGUkpZbW1TTUFDMTRrSlk5Wk9Wd0Z1QmpqdFUybGNFdyIsInJpZCI6IjBhOGVmMzRiLTYyZGYtNGQzZC1hMjg3LWE5NGE5YzgxNTZhOSJ9.WJdK3eRUXMVi5DjXZhgDQ9svgWGs8vM6ec-l7IRYa-rj3zCLVNABiiULX1cjaeUVvOYbP2P9qR0XgQMeFZxXDg';
 let mode = 'local';
 let raw;
 

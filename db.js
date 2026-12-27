@@ -1,11 +1,17 @@
-const Database = require('better-sqlite3');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const db = new Database(path.join(__dirname, 'school.db'));
+let Database;
+try { Database = require('libsql'); } catch (e) { Database = require('better-sqlite3'); }
 
-// تفعيل keys الخارجية
-db.pragma('foreign_keys = ON');
+const dbUrl = process.env.LIBSQL_URL || process.env.TURSO_DATABASE_URL;
+const dbAuth = process.env.LIBSQL_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN;
+const db = (dbUrl && dbAuth)
+  ? new Database(dbUrl, { authToken: dbAuth })
+  : new Database(path.join(__dirname, 'school.db'));
+
+try { db.pragma('journal_mode = WAL'); } catch (e) {}
+try { db.pragma('foreign_keys = ON'); } catch (e) {}
 
 // إنشاء الجداول
 db.exec(`
@@ -91,9 +97,11 @@ db.exec(`
 // إنشاء أدمن افتراضي فقط إذا لم يوجد أي أدمن
 const existingAdmin = db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").get();
 if (!existingAdmin) {
-  const hash = bcrypt.hashSync('admin123', 10);
+  const adminUser = process.env.ADMIN_USER || 'admin';
+  const adminPass = process.env.ADMIN_PASS || 'admin123';
+  const hash = bcrypt.hashSync(adminPass, 10);
   db.prepare('INSERT INTO users (username, password, role) VALUES (?, ?, ?)')
-    .run('admin', hash, 'admin');
+    .run(adminUser, hash, 'admin');
 }
 
 // إضافة إعدادات افتراضية للمدرسة

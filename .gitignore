@@ -1,3 +1,6 @@
 ﻿node_modules
 .env
 *.log
+school.db
+school.db-shm
+school.db-wal

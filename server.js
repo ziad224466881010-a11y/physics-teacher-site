@@ -34,12 +34,18 @@ app.use((req, res) => {
 
 const HOST = '0.0.0.0';
 
-db.ready.then(() => {
-  app.listen(PORT, HOST, () => {
-    console.log('Physics Teacher Site running on http://' + HOST + ':' + PORT);
-    console.log('Admin panel: http://' + HOST + ':' + PORT + '/admin/');
+app.use(async (req, res, next) => { try { await db.ready; next(); } catch(e){ next(e); } });
+
+if (require.main === module) {
+  db.ready.then(() => {
+    app.listen(PORT, HOST, () => {
+      console.log('Physics Teacher Site running on http://' + HOST + ':' + PORT);
+      console.log('Admin panel: http://' + HOST + ':' + PORT + '/admin/');
+    });
+  }).catch(err => {
+    console.error('DB init failed:', err);
+    process.exit(1);
   });
-}).catch(err => {
-  console.error('DB init failed:', err);
-  process.exit(1);
-});
+}
+
+module.exports = app;

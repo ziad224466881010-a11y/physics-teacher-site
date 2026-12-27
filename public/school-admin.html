@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المدرسة - أ. هبة الأحمدي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <style>
+    :root{--bg:#0b1020;--card:#151d3b;--card2:#101833;--line:rgba(255,255,255,.1);--text:#eef2ff;--muted:#a8b3d6;--p:#6c8cff;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24}
+    *{box-sizing:border-box} body{margin:0;font-family:'Cairo',sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,#24306a 0%,var(--bg) 60%),var(--bg);color:var(--text);min-height:100vh}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+    .top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+    h1{margin:0;font-size:1.7rem}.sub{color:var(--muted);margin:4px 0 0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+    .stat .n{font-size:1.8rem;font-weight:800;color:#c7d2fe}.stat .l{color:var(--muted);font-size:.9rem}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px} .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .field{margin-bottom:12px} label{display:block;margin-bottom:6px;font-weight:700;font-size:.9rem}
+    .input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0f1630;color:var(--text);font-family:inherit;font-size:.93rem}
+    textarea{min-height:90px;resize:vertical}
+    .btn{padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--p),#8b5cf6);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
+    .btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text)}
+    .btn-ok{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.25)}
+    .btn-bad{background:rgba(251,113,133,.12);color:#fda4af;border:1px solid rgba(251,113,133,.2)}
+    .btn-sm{padding:7px 10px;font-size:.8rem}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .tab{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;font-weight:700;cursor:pointer}
+    .tab.active{background:rgba(108,140,255,.14);color:#c7d2fe;border-color:rgba(108,140,255,.3)}
+    .hidden{display:none !important}
+    table{width:100%;border-collapse:collapse;min-width:700px}
+    th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+    th{color:#c7d2fe;font-size:.86rem}
+    .table-wrap{overflow-x:auto}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+    .p-ok{background:rgba(52,211,153,.14);color:#6ee7b7}.p-bad{background:rgba(251,113,133,.14);color:#fda4af}.p-warn{background:rgba(251,191,36,.14);color:#fcd34d}
+    .muted{color:var(--muted)} .msg{min-height:1.2em;margin:8px 0 0;font-size:.9rem;color:var(--muted)} .msg.ok{color:#6ee7b7}.msg.err{color:#fda4af}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
+    .toolbar .field{margin:0}
+    a{color:#a5b4fc}
+    .hw-img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#0f1630}
+    @media (max-width:900px){.grid4{grid-template-columns:1fr 1fr}.row,.row3{grid-template-columns:1fr}}
+    @media (max-width:560px){.grid4{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>لوحة تحكم المدرسة</h1>
+        <p class="sub">أ. هبة الأحمدي — فيزياء (إدارة الطلاب، الواجبات، الدفع، والحضور)</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-ghost" href="/attendance-teacher.html" style="text-decoration:none">صفحة QR الحضور</a>
+        <button class="btn btn-ghost" id="logoutBtn">خروج</button>
+      </div>
+    </div>
+
+    <div class="card" id="loginCard">
+      <h2 style="margin:0 0 14px;font-size:1.2rem">دخول المدرسة</h2>
+      <div class="row">
+        <div class="field"><label>اسم المستخدم</label><input id="loginUser" class="input" placeholder="اسم المستخدم"></div>
+        <div class="field"><label>كلمة المرور</label><input id="loginPass" class="input" type="password" placeholder="كلمة المرور"></div>
+      </div>
+      <button class="btn" id="loginBtn">دخول</button>
+      <p id="loginMsg" class="msg"></p>
+      <p class="muted" style="font-size:.85rem;margin:10px 0 0">الحساب الافتراضي: admin / admin123 (يمكن تغييره لاحقًا).</p>
+    </div>
+
+    <div id="app" class="hidden">
+      <div class="grid4">
+        <div class="stat"><div class="n" id="stStudents">0</div><div class="l">عدد الطلاب</div></div>
+        <div class="stat"><div class="n" id="stPaid">0</div><div class="l">مدفوع (هذا الشهر)</div></div>
+        <div class="stat"><div class="n" id="stPending">0</div><div class="l">بانتظار التأكيد</div></div>
+        <div class="stat"><div class="n" id="stHw">0</div><div class="l">واجبات الشهر</div></div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="field"><label>الشهر</label><select id="month" class="input"></select></div>
+          <div class="field"><label>الصف (فلترة الطلاب)</label>
+            <select id="gradeFilter" class="input">
+              <option value="">كل الصفوف</option>
+              <option value="تانية ثانوي عام">تانية ثانوي عام (350)</option>
+              <option value="تانية ثانوي بكالوريا">تانية ثانوي بكالوريا (500)</option>
+              <option value="تالتة ثانوي عام">تالتة ثانوي عام (500)</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost" id="refreshBtn">تحديث</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="students">الطلاب والدفع</button>
+          <button class="tab" data-tab="homework">الواجبات</button>
+          <button class="tab" data-tab="settings">الإعدادات وطرق الدفع</button>
+          <button class="tab" data-tab="attendance">سجل الحضور</button>
+        </div>
+
+        <div id="tab-students">
+          <p class="muted" style="margin-top:0">كل طالب يظهر باسمه ورقم هاتفه. يمكنك تسجيل الدفع نقدًا أو تأكيد التحويل.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الطالب</th><th>الصف</th><th>المصروفات</th><th>الهاتف</th><th>حالة الدفع (الشهر)</th><th>طريقة/ملاحظة</th><th>الحضور</th><th>إجراء</th></tr></thead>
+              <tbody id="studentsBody"><tr><td colspan="7" class="muted">جارٍ التحميل...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-homework" class="hidden">
+          <h3 style="margin:0 0 12px">إضافة واجب جديد</h3>
+          <form id="hwForm">
+            <div class="row">
+              <div class="field"><label>عنوان الواجب</label><input id="hwTitle" class="input" required placeholder="مثال: واجب الحركة"></div>
+              <div class="field"><label>الشهر</label><select id="hwMonth" class="input"></select></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>من صفحة</label><input id="hwFrom" class="input" placeholder="مثال: صفحة 10"></div>
+              <div class="field"><label>إلى صفحة</label><input id="hwTo" class="input" placeholder="مثال: صفحة 15"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>الصف الدراسي</label>
+                <select id="hwGrade" class="input">
+                  <option value="">كل الصفوف</option>
+                  <option value="تانية ثانوي عام">تانية ثانوي عام</option>
+                  <option value="تانية ثانوي بكالوريا">تانية ثانوي بكالوريا</option>
+                  <option value="تالتة ثانوي عام">تالتة ثانوي عام</option>
+                </select>
+              </div>
+              <div class="field"><label>موعد التسليم (نص)</label><input id="hwDue" class="input" placeholder="مثال: الخميس"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>آخر موعد للتسليم (تاريخ ووقت) — يُغلق تلقائيًا</label><input id="hwDueAt" class="input" type="datetime-local"></div>
+              <div class="field"><label>صورة من الكتاب (اختياري) — ترفعها المدرسة</label><input id="hwImage" class="input" type="file" accept="image/*"></div>
+            </div>
+            <div class="field"><label>الوصف / المطلوب</label><textarea id="hwDesc" class="input" placeholder="اكتبي تفاصيل الواجب هنا"></textarea></div>
+            <button class="btn" type="submit">إضافة الواجب</button>
+            <p id="hwMsg" class="msg"></p>
+          </form>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <h3 style="margin:0 0 12px">الواجبات الحالية</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>العنوان</th><th>من/إلى (صفحات)</th><th>الصف</th><th>آخر موعد</th><th>التسليمات</th><th>صورة</th><th>إجراء</th></tr></thead>
+              <tbody id="hwBody"><tr><td colspan="7" class="muted">جارٍ التحميل...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-settings" class="hidden">
+          <h3 style="margin:0 0 12px">إعدادات الدفع والمدرسة</h3>
+          <div class="row">
+            <div class="field"><label>اسم المدرسة/المعلمة</label><input id="setName" class="input"></div>
+            <div class="field"><label>سعر الاشتراك الشهري</label><input id="setPrice" class="input" type="number"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>نوع المحفظة</label><input id="setWalletType" class="input" placeholder="اتصالات كاش (محفظة)"></div>
+            <div class="field"><label>رقم المحفظة</label><input id="setWallet" class="input" placeholder="01200528292"></div>
+          </div>
+          <div class="field"><label>طرق الدفع (افصل بينها بفاصلة)</label><input id="setMethods" class="input" placeholder="اتصالات كاش (محفظة), نقدًا"></div>
+          <button class="btn" id="saveSettingsBtn">حفظ الإعدادات</button>
+          <p id="setMsg" class="msg"></p>
+        </div>
+
+        <div id="tab-attendance" class="hidden">
+          <p class="muted" style="margin-top:0">سجل الحضور يُسجَّل تلقائيًا عندما يمسح الطالب QR من صفحة المدرسة. يمكنك أيضًا فتح صفحة QR الآن.</p>
+          <p><a class="btn" href="/attendance-teacher.html" style="text-decoration:none;display:inline-block">فتح صفحة QR (تتغير كل 5 ثوانٍ)</a></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الطالب</th><th>الهاتف</th><th>الحصة</th><th>الحالة</th><th>الوقت</th></tr></thead>
+              <tbody id="attBody"><tr><td colspan="5" class="muted">جارٍ التحميل...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let authed = false;
+
+    function monthKeyNow(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+    function monthLabel(key){ const [y,m]=key.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}); }
+    function buildMonths(sel, selected){
+      sel.innerHTML='';
+      const now=new Date();
+      for(let i=-1;i<=3;i++){ const d=new Date(now.getFullYear(),now.getMonth()+i,1); const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); const o=document.createElement('option'); o.value=k; o.textContent=monthLabel(k); if(k===(selected||monthKeyNow())) o.selected=true; sel.appendChild(o); }
+    }
+    function msg(id, text, ok){ const el=$(id); el.textContent=text; el.className='msg ' + (ok===true?'ok':ok===false?'err':''); }
+
+    async function api(url, opts={}){
+      const r = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(opts.headers||{}) }, ...opts });
+      const data = await r.json().catch(()=> ({}));
+      if(!r.ok) throw new Error(data.error || 'خطأ');
+      return data;
+    }
+
+    async function login(){
+      msg('loginMsg','جارٍ الدخول...');
+      try {
+        await api('/api/auth/login', { method:'POST', body: JSON.stringify({ username: $('loginUser').value.trim(), password: $('loginPass').value }) });
+        authed = true;
+        $('loginCard').classList.add('hidden');
+        $('app').classList.remove('hidden');
+        await refreshAll();
+      } catch(e){ msg('loginMsg', e.message, false); }
+    }
+
+    async function refreshAll(){
+      const month = $('month').value;
+      await Promise.all([loadOverview(), loadStudents(), loadHomework(), loadSettings(), loadAttendance()]);
+    }
+
+    async function loadOverview(){
+      const d = await api('/api/admin/overview?month=' + encodeURIComponent($('month').value));
+      $('stStudents').textContent = d.stats.studentsCount;
+      $('stPaid').textContent = d.stats.paidCount;
+      $('stPending').textContent = d.stats.pendingCount || 0;
+      $('stHw').textContent = d.stats.hwCount;
+    }
+
+    async function loadStudents(){
+      const month = $('month').value;
+      const grade = $('gradeFilter').value;
+      const d = await api('/api/admin/students?month=' + encodeURIComponent(month) + '&grade=' + encodeURIComponent(grade));
+      const body = $('studentsBody');
+      if(!d.students.length){ body.innerHTML = '<tr><td colspan="8" class="muted">لا يوجد طلاب مسجلون بعد.</td></tr>'; return; }
+      body.innerHTML = d.students.map(s => {
+        const status = s.payment.status || 'unpaid';
+        const paid = status === 'paid';
+        const pending = status === 'pending';
+        const price = s.monthlyPrice || 0;
+        const statusPill = paid ? '<span class="pill p-ok">مدفوع</span>' : pending ? '<span class="pill p-warn">بانتظار التأكيد</span>' : '<span class="pill p-bad">غير مدفوع</span>';
+        return `<tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.grade || '—'}</td>
+          <td>${price ? price + ' جنيه' : '—'}</td>
+          <td dir="ltr">${s.phone}</td>
+          <td>${statusPill}</td>
+          <td>${s.payment.method || '—'} ${s.payment.amount ? `<div class="muted" style="font-size:.8rem">${s.payment.amount} جنيه</div>` : ''} ${s.payment.note ? ('<div class="muted" style="font-size:.8rem">'+s.payment.note+'</div>') : ''}</td>
+          <td>${s.presentCount} / 8</td>
+          <td class="actions">
+            ${pending ? `<button class="btn btn-sm btn-ok" onclick="markPay(${s.id},'paid','${(s.payment.method||'محفظة').replace(/'/g,'')}')">تأكيد الدفع</button>` : ''}
+            <button class="btn btn-sm btn-ok" onclick="markPay(${s.id},'paid','نقدًا')">تم الدفع نقدًا</button>
+            <button class="btn btn-sm btn-ok" onclick="markPay(${s.id},'paid','اتصالات كاش')">تم (محفظة)</button>
+            <button class="btn btn-sm btn-bad" onclick="markPay(${s.id},'unpaid','')">إلغاء</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.markPay = async (studentId, status, method) => {
+      try {
+        await api('/api/admin/payments/mark', { method:'POST', body: JSON.stringify({ studentId, monthKey: $('month').value, status, method, amount: 0, note: method==='نقدًا' ? 'تم الاستلام نقدًا' : (method ? 'تم التأكيد' : '') }) });
+        await loadStudents(); await loadOverview();
+      } catch(e){ alert(e.message); }
+    };
+
+    async function loadHomework(){
+      const d = await api('/api/admin/homework?month=' + encodeURIComponent($('month').value));
+      const body = $('hwBody');
+      if(!d.homework.length){ body.innerHTML = '<tr><td colspan="7" class="muted">لا يوجد واجبات.</td></tr>'; return; }
+      const now = Date.now();
+      body.innerHTML = d.homework.map(h => {
+        const dueMs = h.due_at ? Date.parse(h.due_at) : null;
+        const closed = dueMs && now > dueMs;
+        const dueText = h.due_at ? new Date(h.due_at).toLocaleString('ar-EG') : (h.due_date || '—');
+        return `
+        <tr>
+          <td><strong>${h.title}</strong><div class="muted" style="font-size:.82rem">${h.description||''}</div></td>
+          <td>${h.from_lesson||'—'} ${h.to_lesson ? (' ← ' + h.to_lesson) : ''}</td>
+          <td>${h.grade || 'كل الصفوف'}</td>
+          <td>${dueText} ${closed ? '<div><span class="pill p-bad">مغلق</span></div>' : (dueMs ? '<div><span class="pill p-ok">مفتوح</span></div>' : '')}</td>
+          <td><span class="pill p-warn">${h.submissions_count || 0} طالب</span></td>
+          <td>${h.image_path ? `<a href="${h.image_path}" target="_blank"><img class="hw-img" src="${h.image_path}"></a>` : '—'}</td>
+          <td><button class="btn btn-sm btn-bad" onclick="delHw(${h.id})">حذف</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.delHw = async (id) => {
+      if(!confirm('حذف الواجب؟')) return;
+      await api('/api/admin/homework/' + id, { method:'DELETE' });
+      await loadHomework(); await loadOverview();
+    };
+
+    $('hwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg('hwMsg','جارٍ الإضافة...');
+      try {
+        const fd = new FormData();
+        fd.append('title', $('hwTitle').value.trim());
+        fd.append('description', $('hwDesc').value.trim());
+        fd.append('from_lesson', $('hwFrom').value.trim());
+        fd.append('to_lesson', $('hwTo').value.trim());
+        fd.append('grade', $('hwGrade').value);
+        fd.append('month_key', $('hwMonth').value);
+        fd.append('due_date', $('hwDue').value.trim());
+        fd.append('due_at', $('hwDueAt').value ? new Date($('hwDueAt').value).toISOString() : '');
+        if ($('hwImage').files[0]) fd.append('image', $('hwImage').files[0]);
+        const r = await fetch('/api/admin/homework', { method:'POST', body: fd });
+        const data = await r.json().catch(()=>({}));
+        if(!r.ok) throw new Error(data.error||'فشل');
+        msg('hwMsg','تم إضافة الواجب.', true);
+        $('hwForm').reset();
+        $('hwMonth').value = $('month').value;
+        await loadHomework(); await loadOverview();
+      } catch(err){ msg('hwMsg', err.message, false); }
+    });
+
+    async function loadSettings(){
+      const d = await api('/api/admin/settings');
+      const s = d.settings || {};
+      $('setName').value = s.school_name || '';
+      $('setPrice').value = s.monthly_price || '';
+      $('setWalletType').value = s.wallet_type || '';
+      $('setWallet').value = s.wallet_number || '';
+      let methods = [];
+      try { methods = JSON.parse(s.payment_methods || '[]'); } catch { methods = []; }
+      $('setMethods').value = methods.join(', ');
+    }
+
+    $('saveSettingsBtn').addEventListener('click', async () => {
+      msg('setMsg','جارٍ الحفظ...');
+      try {
+        const methods = $('setMethods').value.split(',').map(s=>s.trim()).filter(Boolean);
+        await api('/api/admin/settings', { method:'POST', body: JSON.stringify({
+          school_name: $('setName').value.trim(),
+          monthly_price: $('setPrice').value.trim(),
+          wallet_type: $('setWalletType').value.trim(),
+          wallet_number: $('setWallet').value.trim(),
+          payment_methods: methods
+        })});
+        msg('setMsg','تم حفظ الإعدادات.', true);
+      } catch(e){ msg('setMsg', e.message, false); }
+    });
+
+    async function loadAttendance(){
+      const month = $('month').value;
+      const r = await fetch('/api/attendance/records?month=' + encodeURIComponent(month));
+      const data = await r.json();
+      const map = new Map();
+      (data.rows||[]).forEach(row => {
+        const k = row.student_id;
+        if(!map.has(k)) map.set(k, { name: row.name, phone: row.phone, sessions: {} });
+        if(row.session_number) map.get(k).sessions[row.session_number] = { status: row.status, at: row.checked_in_at };
+      });
+      const out = [];
+      for (const s of map.values()) {
+        for(let i=1;i<=8;i++){
+          const rec = s.sessions[i];
+          out.push(`<tr><td>${s.name}</td><td dir="ltr">${s.phone}</td><td>الحصة ${i}</td><td>${rec?'<span class="pill p-ok">حاضر</span>':'<span class="pill p-warn">لم يُسجل</span>'}</td><td>${rec&&rec.at?new Date(rec.at).toLocaleString('ar-EG'):'—'}</td></tr>`);
+        }
+      }
+      $('attBody').innerHTML = out.length ? out.join('') : '<tr><td colspan="5" class="muted">لا يوجد طلاب مسجلون بعد.</td></tr>';
+    }
+
+    // tabs
+    document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      ['students','homework','settings','attendance'].forEach(n => $('tab-'+n).classList.toggle('hidden', n !== tab.dataset.tab));
+    }));
+
+    $('loginBtn').addEventListener('click', login);
+    $('refreshBtn').addEventListener('click', refreshAll);
+    $('month').addEventListener('change', refreshAll);
+    $('gradeFilter').addEventListener('change', loadStudents);
+    $('logoutBtn').addEventListener('click', async () => { await fetch('/api/auth/logout',{method:'POST'}); location.reload(); });
+
+    buildMonths($('month'));
+    buildMonths($('hwMonth'), $('month').value);
+    $('month').addEventListener('change', ()=> { $('hwMonth').value = $('month').value; });
+
+    // try auto (if cookie exists)
+    fetch('/api/auth/me').then(r=>r.json()).then(d=>{ if(d.user){ authed=true; $('loginCard').classList.add('hidden'); $('app').classList.remove('hidden'); refreshAll(); } }).catch(()=>{});
+  </script>
+</body>
+</html>

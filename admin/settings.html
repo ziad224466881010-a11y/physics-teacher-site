@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإعدادات - مدرسة فزياء</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>مدرسة فزياء</span>
+      <a href="/admin/login.html" style="color:#94a3b8;">تسجيل خروج</a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html">📊 الرئيسية</a>
+      <a href="lessons.html">📚 إدارة الدروس</a>
+      <a href="books.html">📖 إدارة الكتب</a>
+      <a href="orders.html">💰 الطلبات والدفع</a>
+      <a href="messages.html">✉️ الرسائل</a>
+      <a href="settings.html" class="active">⚙️ الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      أ. فاطمة - مدرسة فزياء
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1>إعدادات الموقع</h1>
+    </div>
+
+    <div id="settingsAlert" class="hidden alert alert-success"></div>
+
+    <div class="form-card" style="max-width:700px;margin:0 auto;">
+      <h2>تعديل بيانات المدرسة</h2>
+      <form id="settingsForm">
+        <div class="form-group">
+          <label>اسم المدرسة (يظهر على الصفحة)</label>
+          <input type="text" id="settingSchoolName" required placeholder="مدرسة فزياء">
+        </div>
+        <div class="form-group">
+          <label>اسم المعلم/المعلمة</label>
+          <input type="text" id="settingSchoolTeacher" placeholder="أ. فاطمة">
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="settingEmail" placeholder="teacher@example.com">
+        </div>
+        <div class="form-group">
+          <label>رقم الواتساب</label>
+          <input type="tel" id="settingWhatsapp" placeholder="+9647xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>رابط إنستجرام</label>
+          <input type="url" id="settingInstagram" placeholder="https://instagram.com/...">
+        </div>
+        <div class="form-group">
+          <label>رابط تيك توك</label>
+          <input type="url" id="settingTiktok" placeholder="https://tiktok.com/@...">
+        </div>
+        <div class="form-group">
+          <label>بريد باي بال للدفع</label>
+          <input type="email" id="settingPaypal" placeholder="your-paypal@email.com">
+        </div>
+        <div class="form-group">
+          <label>رقم زين كاش</label>
+          <input type="tel" id="settingZainCash" placeholder="07xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>الحساب البنكي</label>
+          <input type="text" id="settingBankAccount" placeholder="IQ00 0000 ...">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">حفظ الإعدادات</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/config');
+        const config = await res.json();
+        document.getElementById('settingSchoolName').value = config.school_name || '';
+        document.getElementById('settingSchoolTeacher').value = config.school_teacher || '';
+        document.getElementById('settingEmail').value = config.email || '';
+        document.getElementById('settingWhatsapp').value = config.whatsapp || '';
+        document.getElementById('settingInstagram').value = config.instagram || '';
+        document.getElementById('settingTiktok').value = config.tiktok || '';
+        document.getElementById('settingPaypal').value = config.paypal_email || '';
+        document.getElementById('settingZainCash').value = config.zain_cash_number || '';
+        document.getElementById('settingBankAccount').value = config.bank_account || '';
+      } catch (err) {
+        console.error('فشل في تحميل الإعدادات:', err);
+      }
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        school_name: document.getElementById('settingSchoolName').value,
+        school_teacher: document.getElementById('settingSchoolTeacher').value,
+        email: document.getElementById('settingEmail').value,
+        whatsapp: document.getElementById('settingWhatsapp').value,
+        instagram: document.getElementById('settingInstagram').value,
+        tiktok: document.getElementById('settingTiktok').value,
+        paypal_email: document.getElementById('settingPaypal').value,
+        zain_cash_number: document.getElementById('settingZainCash').value,
+        bank_account: document.getElementById('settingBankAccount').value
+      };
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (res.ok) {
+          const alertEl = document.getElementById('settingsAlert');
+          alertEl.textContent = 'تم حفظ الإعدادات بنجاح';
+          alertEl.classList.remove('hidden');
+          setTimeout(() => alertEl.classList.add('hidden'), 3000);
+        } else {
+          alert('فشل في حفظ الإعدادات');
+        }
+      } catch (err) {
+        alert('فشل الاتصال بالخادم');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadSettings);
+  </script>
+</body>
+</html>

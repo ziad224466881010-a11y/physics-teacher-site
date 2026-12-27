@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الدروس - مدرسة فزياء</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>مدرسة فزياء</span>
+      <a href="/admin/login.html" style="color:#94a3b8;">تسجيل خروج</a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html">📊 الرئيسية</a>
+      <a href="lessons.html" class="active">📚 إدارة الدروس</a>
+      <a href="books.html">📖 إدارة الكتب</a>
+      <a href="orders.html">💰 الطلبات والدفع</a>
+      <a href="messages.html">✉️ الرسائل</a>
+      <a href="settings.html">⚙️ الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      أ. فاطمة - مدرسة فزياء
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1>إدارة الدروس</h1>
+      <a href="#" onclick="showAddLessonForm()" class="btn btn-primary">+ إضافة درس جديد</a>
+    </div>
+
+    <div id="lessonAlert" class="hidden alert alert-success"></div>
+
+    <!-- نموذج إضافة/تعديل درس -->
+    <div id="addLessonForm" class="hidden form-card" style="margin-bottom:30px;">
+      <h2 id="formTitle">إضافة درس جديد</h2>
+      <form id="lessonForm">
+        <input type="hidden" id="lessonId">
+        <div class="form-group">
+          <label>عنوان الدرس</label>
+          <input type="text" id="lessonTitle" required placeholder="مثال: قوانين نيوتن">
+        </div>
+        <div class="form-group">
+          <label>الوصف</label>
+          <textarea id="lessonDescription" placeholder="وصف مختصر للدرس"></textarea>
+        </div>
+        <div class="form-group">
+          <label>محتوى الدرس (نص)</label>
+          <textarea id="lessonContent" placeholder="اكتب محتوى الدرس بالتفصيل"></textarea>
+        </div>
+        <div class="form-group">
+          <label>رابط الفيديو (اختياري)</label>
+          <input type="url" id="lessonVideo" placeholder="https://youtube.com/...">
+        </div>
+        <div class="form-group">
+          <label>التصنيف</label>
+          <select id="lessonCategory">
+            <option>عام</option>
+            <option>ميكانيكا</option>
+            <option>كهرباء</option>
+            <option>ضوء</option>
+            <option>حرارة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المستوى</label>
+          <select id="lessonLevel">
+            <option>ثانوي</option>
+            <option>إعدادي</option>
+            <option>ابتدائي</option>
+            <option>جامعة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>منشور</label>
+          <select id="lessonPublished">
+            <option value="1">نعم، منشور</option>
+            <option value="0">لا، مسودة</option>
+          </select>
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn btn-primary">حفظ الدرس</button>
+          <button type="button" class="btn btn-outline" onclick="hideAddLessonForm()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- جدول الدروس -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>العنوان</th>
+            <th>التصنيف</th>
+            <th>المستوى</th>
+            <th>المشاهدات</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="lessonsTableBody">
+          <!-- يتم تحميل البيانات هنا -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let lessonsData = [];
+
+    async function loadLessons() {
+      try {
+        const res = await fetch('/api/lessons/admin/all');
+        lessonsData = await res.json();
+        renderLessonsTable();
+      } catch (err) {
+        console.error('فشل في تحميل الدروس:', err);
+      }
+    }
+
+    function renderLessonsTable() {
+      const tbody = document.getElementById('lessonsTableBody');
+      tbody.innerHTML = lessonsData.map((l, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${l.title}</td>
+          <td>${l.category}</td>
+          <td>${l.level}</td>
+          <td>${l.views}</td>
+          <td><span class="badge ${l.is_published ? 'badge-completed' : 'badge-pending'}">
+            ${l.is_published ? 'منشور' : 'مسودة'}
+          </span></td>
+          <td>${new Date(l.created_at).toLocaleDateString('ar-SA')}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-sm btn-edit" onclick="editLesson(${l.id})">تعديل</button>
+              <button class="btn-sm btn-delete" onclick="deleteLesson(${l.id})">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddLessonForm() {
+      document.getElementById('addLessonForm').classList.remove('hidden');
+      document.getElementById('formTitle').textContent = 'إضافة درس جديد';
+      document.getElementById('lessonForm').reset();
+      document.getElementById('lessonId').value = '';
+      document.getElementById('lessonPublished').value = '1';
+      window.scrollTo(0, 0);
+    }
+
+    function hideAddLessonForm() {
+      document.getElementById('addLessonForm').classList.add('hidden');
+    }
+
+    async function editLesson(id) {
+      const lesson = lessonsData.find(l => l.id === id);
+      if (!lesson) return;
+
+      document.getElementById('addLessonForm').classList.remove('hidden');
+      document.getElementById('formTitle').textContent = 'تعديل الدرس';
+      document.getElementById('lessonId').value = lesson.id;
+      document.getElementById('lessonTitle').value = lesson.title;
+      document.getElementById('lessonDescription').value = lesson.description || '';
+      document.getElementById('lessonContent').value = lesson.content || '';
+      document.getElementById('lessonVideo').value = lesson.video_url || '';
+      document.getElementById('lessonCategory').value = lesson.category || 'عام';
+      document.getElementById('lessonLevel').value = lesson.level || 'ثانوي';
+      document.getElementById('lessonPublished').value = lesson.is_published ? '1' : '0';
+      window.scrollTo(0, 0);
+    }
+
+    async function deleteLesson(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الدرس؟')) return;
+      try {
+        await fetch(`/api/lessons/${id}`, { method: 'DELETE' });
+        loadLessons();
+        showAlert('تم حذف الدرس بنجاح');
+      } catch (err) {
+        alert('فشل في الحذف');
+      }
+    }
+
+    document.getElementById('lessonForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('lessonId').value;
+      const data = {
+        title: document.getElementById('lessonTitle').value,
+        description: document.getElementById('lessonDescription').value,
+        content: document.getElementById('lessonContent').value,
+        video_url: document.getElementById('lessonVideo').value,
+        category: document.getElementById('lessonCategory').value,
+        level: document.getElementById('lessonLevel').value,
+        is_published: document.getElementById('lessonPublished').value === '1'
+      };
+
+      try {
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `/api/lessons/${id}` : '/api/lessons';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+          hideAddLessonForm();
+          loadLessons();
+          showAlert(id ? 'تم تحديث الدرس بنجاح' : 'تم إضافة الدرس بنجاح');
+        } else {
+          alert('فشل في حفظ الدرس');
+        }
+      } catch (err) {
+        alert('فشل الاتصال بالخادم');
+      }
+    });
+
+    function showAlert(msg) {
+      const alertEl = document.getElementById('lessonAlert');
+      alertEl.textContent = msg;
+      alertEl.classList.remove('hidden');
+      setTimeout(() => alertEl.classList.add('hidden'), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadLessons);
+  </script>
+</body>
+</html>

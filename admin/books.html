@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الكتب - مدرسة فزياء</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>مدرسة فزياء</span>
+      <a href="/admin/login.html" style="color:#94a3b8;">تسجيل خروج</a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html">📊 الرئيسية</a>
+      <a href="lessons.html">📚 إدارة الدروس</a>
+      <a href="books.html" class="active">📖 إدارة الكتب</a>
+      <a href="orders.html">💰 الطلبات والدفع</a>
+      <a href="messages.html">✉️ الرسائل</a>
+      <a href="settings.html">⚙️ الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      أ. فاطمة - مدرسة فزياء
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1>إدارة الكتب</h1>
+      <a href="#" onclick="showAddBookForm()" class="btn btn-primary">+ إضافة كتاب جديد</a>
+    </div>
+
+    <div id="bookAlert" class="hidden alert alert-success"></div>
+
+    <!-- نموذج إضافة/تعديل كتاب -->
+    <div id="addBookForm" class="hidden form-card" style="margin-bottom:30px;">
+      <h2 id="bookFormTitle">إضافة كتاب جديد</h2>
+      <form id="bookForm" enctype="multipart/form-data">
+        <input type="hidden" id="bookId">
+        <div class="form-group">
+          <label>عنوان الكتاب</label>
+          <input type="text" id="bookTitle" required placeholder="مثال: كتاب الفيزياء للثانوي">
+        </div>
+        <div class="form-group">
+          <label>المؤلف</label>
+          <input type="text" id="bookAuthor" placeholder="أ. فاطمة">
+        </div>
+        <div class="form-group">
+          <label>الوصف</label>
+          <textarea id="bookDescription" placeholder="وصف الكتاب"></textarea>
+        </div>
+        <div class="form-group">
+          <label>العملة</label>
+          <select id="bookCurrency">
+            <option value="IQD">دينار عراقي</option>
+            <option value="USD">دولار أمريكي</option>
+            <option value="SAR">ريال سعودي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>السعر</label>
+          <input type="number" id="bookPrice" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>ملف الكتاب (PDF)</label>
+          <input type="file" id="bookFile" accept=".pdf,.doc,.docx">
+        </div>
+        <div class="form-group">
+          <label>صورة الغلاف</label>
+          <input type="file" id="bookCover" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label>منشور</label>
+          <select id="bookPublished">
+            <option value="1">نعم، منشور</option>
+            <option value="0">لا، مسودة</option>
+          </select>
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn btn-primary">حفظ الكتاب</button>
+          <button type="button" class="btn btn-outline" onclick="hideAddBookForm()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- جدول الكتب -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>العنوان</th>
+            <th>المؤلف</th>
+            <th>السعر</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="booksTableBody">
+          <!-- يتم تحميل البيانات هنا -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let booksData = [];
+
+    async function loadBooks() {
+      try {
+        const res = await fetch('/api/books/admin/all');
+        booksData = await res.json();
+        renderBooksTable();
+      } catch (err) {
+        console.error('فشل في تحميل الكتب:', err);
+      }
+    }
+
+    function renderBooksTable() {
+      const tbody = document.getElementById('booksTableBody');
+      tbody.innerHTML = booksData.map((b, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${b.title}</td>
+          <td>${b.author || '-'}</td>
+          <td>${b.price} ${b.currency}</td>
+          <td><span class="badge ${b.is_published ? 'badge-completed' : 'badge-pending'}">
+            ${b.is_published ? 'منشور' : 'مسودة'}
+          </span></td>
+          <td>${new Date(b.created_at).toLocaleDateString('ar-SA')}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-sm btn-edit" onclick="editBook(${b.id})">تعديل</button>
+              <button class="btn-sm btn-delete" onclick="deleteBook(${b.id})">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddBookForm() {
+      document.getElementById('addBookForm').classList.remove('hidden');
+      document.getElementById('bookFormTitle').textContent = 'إضافة كتاب جديد';
+      document.getElementById('bookForm').reset();
+      document.getElementById('bookId').value = '';
+      document.getElementById('bookPublished').value = '1';
+      window.scrollTo(0, 0);
+    }
+
+    function hideAddBookForm() {
+      document.getElementById('addBookForm').classList.add('hidden');
+    }
+
+    async function editBook(id) {
+      const book = booksData.find(b => b.id === id);
+      if (!book) return;
+
+      document.getElementById('addBookForm').classList.remove('hidden');
+      document.getElementById('bookFormTitle').textContent = 'تعديل الكتاب';
+      document.getElementById('bookId').value = book.id;
+      document.getElementById('bookTitle').value = book.title;
+      document.getElementById('bookAuthor').value = book.author || '';
+      document.getElementById('bookDescription').value = book.description || '';
+      document.getElementById('bookCurrency').value = book.currency || 'IQD';
+      document.getElementById('bookPrice').value = book.price || 0;
+      document.getElementById('bookPublished').value = book.is_published ? '1' : '0';
+      window.scrollTo(0, 0);
+    }
+
+    async function deleteBook(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الكتاب؟')) return;
+      try {
+        await fetch(`/api/books/${id}`, { method: 'DELETE' });
+        loadBooks();
+        showAlert('تم حذف الكتاب بنجاح');
+      } catch (err) {
+        alert('فشل في الحذف');
+      }
+    }
+
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('bookId').value;
+      const formData = new FormData();
+      formData.append('title', document.getElementById('bookTitle').value);
+      formData.append('author', document.getElementById('bookAuthor').value);
+      formData.append('description', document.getElementById('bookDescription').value);
+      formData.append('price', document.getElementById('bookPrice').value);
+      formData.append('currency', document.getElementById('bookCurrency').value);
+      formData.append('is_published', document.getElementById('bookPublished').value === '1' ? '1' : '0');
+
+      const file = document.getElementById('bookFile').files[0];
+      const cover = document.getElementById('bookCover').files[0];
+      if (file) formData.append('file', file);
+      if (cover) formData.append('cover', cover);
+
+      try {
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `/api/books/${id}` : '/api/books';
+        const res = await fetch(url, { method, body: formData });
+
+        if (res.ok) {
+          hideAddBookForm();
+          loadBooks();
+          showAlert(id ? 'تم تحديث الكتاب بنجاح' : 'تم إضافة الكتاب بنجاح');
+        } else {
+          alert('فشل في حفظ الكتاب');
+        }
+      } catch (err) {
+        alert('فشل الاتصال بالخادم');
+      }
+    });
+
+    function showAlert(msg) {
+      const alertEl = document.getElementById('bookAlert');
+      alertEl.textContent = msg;
+      alertEl.classList.remove('hidden');
+      setTimeout(() => alertEl.classList.add('hidden'), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadBooks);
+  </script>
+</body>
+</html>

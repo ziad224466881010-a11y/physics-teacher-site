@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حضور الطلاب (QR) - أ. هبة الأحمدي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <style>
+    :root{--bg:#0b1020;--card:#151d3b;--line:rgba(255,255,255,.1);--text:#eef2ff;--muted:#a8b3d6;--p:#6c8cff;--ok:#34d399;--warn:#fbbf24}
+    *{box-sizing:border-box} body{margin:0;font-family:'Cairo',sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,#24306a 0%,var(--bg) 60%),var(--bg);color:var(--text);min-height:100vh}
+    .wrap{max-width:980px;margin:0 auto;padding:24px 16px 40px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+    h1{margin:0;font-size:1.7rem} .sub{color:var(--muted);margin:4px 0 0}
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:20px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+    .qr-box{background:#fff;border-radius:16px;padding:14px;width:280px;height:280px;margin:10px auto;display:grid;place-items:center}
+    #qrcanvas{width:252px;height:252px}
+    .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .meta div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+    .meta span{display:block;color:var(--muted);font-size:.82rem} .meta b{font-size:1rem}
+    .timer{margin-top:14px}
+    .bar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+    .bar > i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--p),#22d3ee);transition:width .2s linear}
+    .muted{color:var(--muted)} .small{font-size:.86rem}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    select,input,button{font-family:inherit}
+    .input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0f1630;color:var(--text)}
+    .btn{padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--p),#8b5cf6);color:#fff;font-weight:700;cursor:pointer}
+    .btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;min-width:520px}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right}
+    th{color:#c7d2fe;font-size:.88rem}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+    .p-ok{background:rgba(52,211,153,.14);color:#6ee7b7}.p-no{background:rgba(251,191,36,.14);color:#fcd34d}
+    .table-wrap{overflow-x:auto}
+    .note{margin-top:12px;padding:12px;border-radius:12px;background:rgba(108,140,255,.08);border:1px solid rgba(108,140,255,.2);color:#dbe4ff;font-size:.9rem}
+    a{color:#a5b4fc}
+    @media (max-width:860px){.grid{grid-template-columns:1fr}.qr-box{width:260px;height:260px}#qrcanvas{width:232px;height:232px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>تسجيل الحضور بـ QR</h1>
+        <p class="sub">أ. هبة الأحمدي — فيزياء | رمز يتغير تلقائيًا كل 5 ثوانٍ</p>
+      </div>
+      <div>
+        <a class="btn btn-ghost" href="/attendance-student.html" style="text-decoration:none;display:inline-block">صفحة الطالب</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="controls">
+          <select id="month" class="input"></select>
+          <select id="session" class="input">
+            <option value="1">الحصة 1</option><option value="2">الحصة 2</option><option value="3">الحصة 3</option><option value="4">الحصة 4</option>
+            <option value="5">الحصة 5</option><option value="6">الحصة 6</option><option value="7">الحصة 7</option><option value="8">الحصة 8</option>
+          </select>
+        </div>
+        <div class="qr-box"><canvas id="qrcanvas"></canvas></div>
+        <div class="meta">
+          <div><span>الحصة</span><b id="metaSession">1</b></div>
+          <div><span>الشهر</span><b id="metaMonth">—</b></div>
+          <div><span>الرمز الحالي</span><b id="metaToken">------</b></div>
+          <div><span>يتغير خلال</span><b id="metaSec">5 ث</b></div>
+        </div>
+        <div class="timer">
+          <div class="bar"><i id="bar"></i></div>
+          <p class="muted small" id="status" style="margin:10px 0 0">جارٍ تحميل الرمز...</p>
+        </div>
+        <div class="note">افتح الطالب صفحة <b>attendance-student.html</b> على موبايله، يسجل دخول، ويمسح هذا الكود لتسجيل حضوره.</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <h2 style="margin:0;font-size:1.2rem">سجل الحضور (هذا الشهر)</h2>
+          <button class="btn btn-ghost" id="refreshBtn">تحديث</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الطالب</th><th>الهاتف</th><th>الحصة</th><th>الحالة</th><th>الوقت</th></tr></thead>
+            <tbody id="rows"><tr><td colspan="5" class="muted">جارٍ التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script>
+    const monthEl = document.getElementById('month');
+    const sessionEl = document.getElementById('session');
+    const canvas = document.getElementById('qrcanvas');
+    const metaToken = document.getElementById('metaToken');
+    const metaSec = document.getElementById('metaSec');
+    const metaMonth = document.getElementById('metaMonth');
+    const metaSession = document.getElementById('metaSession');
+    const bar = document.getElementById('bar');
+    const statusEl = document.getElementById('status');
+    const rowsEl = document.getElementById('rows');
+
+    function pad(n){return String(n).padStart(2,'0')}
+    function currentMonthKey(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+    function monthLabel(key){ const [y,m]=key.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}); }
+    function buildMonths(){
+      const now=new Date();
+      for(let i=-1;i<=2;i++){ const d=new Date(now.getFullYear(),now.getMonth()+i,1); const k=d.getFullYear()+'-'+pad(d.getMonth()+1); const o=document.createElement('option'); o.value=k; o.textContent=monthLabel(k); if(k===currentMonthKey()) o.selected=true; monthEl.appendChild(o); }
+    }
+
+    let lastToken = '';
+    async function refreshQR(){
+      const month = monthEl.value;
+      const session = sessionEl.value;
+      metaMonth.textContent = monthLabel(month);
+      metaSession.textContent = session;
+      try {
+        const r = await fetch(`/api/attendance/qr?month=${encodeURIComponent(month)}&session=${encodeURIComponent(session)}`);
+        const data = await r.json();
+        if(!data.ok) throw new Error(data.error || 'خطأ');
+        metaToken.textContent = data.token;
+        statusEl.textContent = 'الرمز نشط الآن. يتغير كل 5 ثوانٍ.';
+        // render QR
+        await QRCode.toCanvas(canvas, data.payload, { width: 252, margin: 1, color: { dark: '#111827', light: '#ffffff' } });
+        lastToken = data.token;
+      } catch (e) {
+        statusEl.textContent = 'تعذر تحميل الرمز. تأكد أن السيرفر يعمل.';
+        console.error(e);
+      }
+    }
+
+    function tickBar(){
+      const ms = Date.now() % 5000;
+      const remaining = 5000 - ms;
+      metaSec.textContent = Math.ceil(remaining/1000) + ' ث';
+      bar.style.width = ((remaining/5000)*100) + '%';
+      if (ms < 250 && lastToken) { /* near boundary; refresh */ refreshQR(); }
+    }
+
+    async function loadRecords(){
+      const month = monthEl.value;
+      rowsEl.innerHTML = '<tr><td colspan="5" class="muted">جارٍ التحميل...</td></tr>';
+      try {
+        const r = await fetch(`/api/attendance/records?month=${encodeURIComponent(month)}`);
+        const data = await r.json();
+        const map = new Map();
+        (data.rows||[]).forEach(row => {
+          const k = row.student_id;
+          if(!map.has(k)) map.set(k, { name: row.name, phone: row.phone, sessions: {} });
+          if(row.session_number) map.get(k).sessions[row.session_number] = { status: row.status, at: row.checked_in_at };
+        });
+        const students = Array.from(map.values());
+        if(students.length === 0){ rowsEl.innerHTML = '<tr><td colspan="5" class="muted">لا يوجد طلاب مسجلون بعد.</td></tr>'; return; }
+        const out = [];
+        students.forEach(s => {
+          for(let i=1;i<=8;i++){
+            const rec = s.sessions[i];
+            out.push(`<tr>
+              <td>${s.name}</td>
+              <td dir="ltr">${s.phone}</td>
+              <td>الحصة ${i}</td>
+              <td>${rec ? '<span class="pill p-ok">حاضر</span>' : '<span class="pill p-no">لم يُسجل</span>'}</td>
+              <td>${rec && rec.at ? new Date(rec.at).toLocaleString('ar-EG') : '—'}</td>
+            </tr>`);
+          }
+        });
+        rowsEl.innerHTML = out.join('');
+      } catch(e) {
+        rowsEl.innerHTML = '<tr><td colspan="5" class="muted">تعذر تحميل السجل.</td></tr>';
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadRecords);
+    monthEl.addEventListener('change', () => { refreshQR(); loadRecords(); });
+    sessionEl.addEventListener('change', refreshQR);
+
+    buildMonths();
+    refreshQR();
+    loadRecords();
+    setInterval(tickBar, 200);
+    setInterval(refreshQR, 5000);
+    setInterval(loadRecords, 15000);
+  </script>
+</body>
+</html>

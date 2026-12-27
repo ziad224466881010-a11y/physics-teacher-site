@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول - لوحة التحكم</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .btn-loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-login">
+    <div class="login-card">
+      <h2>لوحة التحكم - مدرسة هبة الاحمدي</h2>
+      <div id="loginAlert" class="hidden alert alert-error"></div>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input type="text" name="username" placeholder="admin" required>
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" name="password" placeholder="admin123" required>
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%;padding:12px;font-size:1rem;">تسجيل الدخول</button>
+      </form>
+      <p style="text-align:center;margin-top:20px;color:var(--text-light);font-size:0.9rem;">
+        بيانات الدخول الافتراضية: <br><strong>admin</strong> / <strong>admin123</strong>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('adminLoginForm');
+    const btn = document.getElementById('loginBtn');
+    const alertEl = document.getElementById('loginAlert');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // إخفاء أي رسالة خطأ سابقة
+      alertEl.classList.add('hidden');
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      // تعطيل الزر وإظهار تحميل
+      btn.disabled = true;
+      btn.classList.add('btn-loading');
+      btn.textContent = 'جاري الدخول...';
+
+      try {
+        const res = await fetch(window.location.origin + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+
+        if (res.ok) {
+          // نجاح - التوجيه للوحة التحكم
+          window.location.href = window.location.origin + '/admin/dashboard.html';
+        } else {
+          // فشل - إظهار رسالة الخطأ
+          alertEl.classList.remove('hidden');
+          alertEl.textContent = result.error || 'فشل تسجيل الدخول - تأكد من اسم المستخدم وكلمة المرور';
+        }
+      } catch (err) {
+        alertEl.classList.remove('hidden');
+        alertEl.textContent = 'فشل الاتصال بالخادم - تأكد أن السيرفر شغال';
+        console.error(err);
+      } finally {
+        // إعادة تفعيل الزر
+        btn.disabled = false;
+        btn.classList.remove('btn-loading');
+        btn.textContent = 'تسجيل الدخول';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الفيزياء - أ. هبة الأحمدي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="main.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-mark">⚛</div>
+        <div>
+          <div class="brand-title">أ. هبة الأحمدي</div>
+          <div class="brand-sub">منصة الفيزياء</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#home" class="nav-link active">الرئيسية</a>
+        <a href="#homework" class="nav-link">الواجبات</a>
+        <a href="#payment" class="nav-link">الاشتراك والدفع</a>
+        <a href="#attendance" class="nav-link">الحضور والغياب</a>
+        <a href="/attendance-student.html" class="nav-link">مسح QR للحضور</a>
+      </nav>
+      <div class="nav-actions">
+        <span id="userBadge" class="user-badge hidden"></span>
+        <button id="openAuthBtn" class="btn btn-primary">تسجيل الدخول</button>
+        <button id="logoutBtn" class="btn btn-ghost hidden">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero container">
+      <div class="hero-text">
+        <p class="eyebrow">منصة تعليمية لمادة الفيزياء</p>
+        <h1>فيزياء أوضح. <span class="accent">نتيجة أقوى.</span></h1>
+        <p class="hero-desc">
+          تابع واجباتك، اشترك شهريًا بسهولة، وسجّل حضورك في مكان واحد مع أ. هبة الأحمدي.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" id="heroLoginBtn">ابدأ الآن</button>
+          <a class="btn btn-outline" href="#homework">شاهد الواجبات</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">8</div><div class="stat-label">حصص شهريًا</div></div>
+          <div class="stat"><div class="stat-num">100%</div><div class="stat-label">متابعة مستمرة</div></div>
+          <div class="stat"><div class="stat-num">1</div><div class="stat-label">حساب لكل طالب</div></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="panel-glow"></div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span class="panel-title">لوحة الطالب</span>
+          </div>
+          <div class="panel-body">
+            <div class="mini-row">
+              <span>الاشتراك الشهري</span>
+              <span id="heroSubStatus" class="pill pill-warn">غير مفعل</span>
+            </div>
+            <div class="mini-row">
+              <span>واجبات هذا الأسبوع</span>
+              <span class="pill pill-info">3 واجبات</span>
+            </div>
+            <div class="mini-row">
+              <span>الحضور هذا الشهر</span>
+              <span class="pill pill-ok">0 / 8</span>
+            </div>
+            <div class="progress-block">
+              <div class="progress-label"><span>تقدم الشهر</span><span id="heroProgressText">0%</span></div>
+              <div class="progress"><div id="heroProgressBar" class="progress-bar" style="width:0%"></div></div>
+            </div>
+            <p class="panel-note">سجّل دخولك لعرض بيانات حسابك الفعلية.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features container">
+      <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3>واجبات واضحة</h3>
+        <p>كل واجب مكتوب بالتفصيل مع موعد التسليم والحالة.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>اشتراك شهري</h3>
+        <p>دفع شهري منظم مربوط بحساب الطالب مباشرة.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <h3>غياب 8 حصص</h3>
+        <p>متابعة حضور 8 حصص شهريًا لكل طالب بدقة.</p>
+      </div>
+    </section>
+
+    <section id="homework" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">المتابعة الأسبوعية</p>
+          <h2>الواجبات المطلوبة</h2>
+        </div>
+        <div class="month-picker">
+          <label for="monthSelect">الشهر:</label>
+          <select id="monthSelect" class="input input-sm"></select>
+        </div>
+      </div>
+      <div id="homeworkList" class="cards-grid"></div>
+    </section>
+
+    <section id="payment" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">حسابك واشتراكك</p>
+          <h2>الاشتراك الشهري وطريقة الدفع</h2>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 class="card-title">حالة الاشتراك</h3>
+          <div class="account-box">
+            <div class="account-row"><span>اسم الطالب</span><strong id="accName">—</strong></div>
+            <div class="account-row"><span>رقم الهاتف</span><strong id="accPhone">—</strong></div>
+            <div class="account-row"><span>الصف الدراسي</span><strong id="accGrade">—</strong></div>
+            <div class="account-row"><span>الشهر</span><strong id="accMonth">—</strong></div>
+            <div class="account-row"><span>حالة الدفع</span><strong id="accPayStatus" class="status-bad">غير مدفوع</strong></div>
+          </div>
+          <div class="field" style="margin-bottom:14px">
+            <label>الصف الدراسي (من الحساب)</label>
+            <div class="input" id="gradeDisplay" style="background:rgba(255,255,255,.04)">سيظهر بعد تسجيل الدخول</div>
+          </div>
+          <div class="price-box">
+            <span>قيمة الاشتراك الشهري</span>
+            <div class="price"><span id="priceValue">350</span> <small>جنيه / شهر</small></div>
+          </div>
+          <p class="muted small-note">* كل حساب طالب مربوط بحالة دفع شهرية خاصة به.<br>رقم المدرسة / المحفظة: <strong dir="ltr">01200528292</strong> (اتصالات كاش).</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">طرق الدفع</h3>
+          <div class="pay-methods">
+            <label class="pay-method"><input type="radio" name="payMethod" value="اتصالات كاش" checked><span><strong>اتصالات كاش (محفظة)</strong><small>حوّل على رقم المحفظة: 01200528292 — المبلغ يصل مباشرة للمحفظة.</small></span></label>
+            <label class="pay-method"><input type="radio" name="payMethod" value="نقدًا"><span><strong>نقدًا</strong><small>الدفع في مقر الدرس</small></span></label>
+          </div>
+          <div class="field">
+            <label for="payCompany">الشركة/المحفظة التي تم الدفع منها</label>
+            <select id="payCompany" class="input">
+              <option value="اتصالات">اتصالات</option>
+              <option value="فودافون">فودافون</option>
+              <option value="أورنج">أورنج</option>
+              <option value="WE">WE</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="payRef">آخر 4 أرقام من رقم الهاتف الذي تم الدفع منه (اختياري)</label>
+            <input id="payRef" class="input" type="text" placeholder="مثال: 1234" maxlength="4" />
+          </div>
+          <button id="confirmPayBtn" class="btn btn-primary btn-block">تأكيد دفع هذا الشهر</button>
+          <p id="payMsg" class="form-msg"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="attendance" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">متابعة الالتزام</p>
+          <h2>سجل الحضور والغياب (8 حصص)</h2>
+        </div>
+        <div class="attendance-summary">
+          <span class="pill pill-ok">حضور: <b id="attPresent">0</b></span>
+          <span class="pill pill-danger">غياب: <b id="attAbsent">0</b></span>
+          <span class="pill pill-info">متبقي: <b id="attRemaining">8</b></span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="muted" style="margin-top:0">يعرض هذا الجدول حضور الطالب في 8 حصص خلال الشهر المحدد. (يمكن للأدمن تحديث الحالة من لوحة الإدارة أدناه).</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>الحصة</th>
+                <th>التاريخ</th>
+                <th>الحالة</th>
+                <th>ملاحظة</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">أ. هبة الأحمدي — فيزياء</div>
+        <p class="muted">منصة متابعة الواجبات والاشتراك والحضور.</p>
+      </div>
+      <div class="muted">© 2026 جميع الحقوق محفوظة</div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="authTitle">تسجيل الدخول</h3>
+        <button class="icon-btn" id="closeAuthBtn">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="login">دخول</button>
+        <button class="tab" data-tab="register">حساب جديد</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <div class="field">
+          <label for="loginPhone">رقم الهاتف</label>
+          <input id="loginPhone" class="input" type="tel" placeholder="01xxxxxxxxx" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">كلمة المرور</label>
+          <input id="loginPass" class="input" type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">دخول</button>
+        <p id="loginMsg" class="form-msg"></p>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <div class="field">
+          <label for="regName">اسم الطالب (رباعي)</label>
+          <input id="regName" class="input" type="text" placeholder="الاسم رباعي بالكامل (4 أسماء)" required />
+        </div>
+        <div class="field">
+          <label for="regPhone">رقم الهاتف</label>
+          <input id="regPhone" class="input" type="tel" placeholder="01xxxxxxxxx" required />
+        </div>
+        <div class="field">
+          <label for="regPass">كلمة المرور</label>
+          <input id="regPass" class="input" type="password" placeholder="اختر كلمة مرور" required />
+        </div>
+        <div class="field">
+          <label for="regGrade">الصف الدراسي</label>
+          <select id="regGrade" class="input" required>
+            <option value="">اختر الصف</option>
+            <option value="تانية ثانوي عام">تانية ثانوي عام — 350 جنيه</option>
+            <option value="تانية ثانوي بكالوريا">تانية ثانوي بكالوريا — 500 جنيه</option>
+            <option value="تالتة ثانوي عام">تالتة ثانوي عام — 500 جنيه</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">إنشاء الحساب</button>
+        <p id="regMsg" class="form-msg"></p>
+      </form>
+      <p class="muted small-note" style="margin:10px 0 0">الحساب تجريبي ومحفوظ على هذا الجهاز (localStorage).</p>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

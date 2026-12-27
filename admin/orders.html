@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الطلبات والدفع - مدرسة فزياء</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>مدرسة فزياء</span>
+      <a href="/admin/login.html" style="color:#94a3b8;">تسجيل خروج</a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html">📊 الرئيسية</a>
+      <a href="lessons.html">📚 إدارة الدروس</a>
+      <a href="books.html">📖 إدارة الكتب</a>
+      <a href="orders.html" class="active">💰 الطلبات والدفع</a>
+      <a href="messages.html">✉️ الرسائل</a>
+      <a href="settings.html">⚙️ الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      أ. فاطمة - مدرسة فزياء
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1>الطلبات والدفع</h1>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <td>الطالب</th>
+            <td>الكتاب</th>
+            <td>المبلغ</td>
+            <td>طريقة الدفع</td>
+            <td>الحالة</td>
+            <td>التاريخ</td>
+            <td>الإجراء</td>
+          </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <!-- يتم تحميل البيانات هنا -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function loadOrders() {
+      try {
+        const res = await fetch('/api/orders');
+        const orders = await res.json();
+        const tbody = document.getElementById('ordersTableBody');
+        tbody.innerHTML = orders.map((o, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${o.student_name}</td>
+            <td>${o.book_title || 'غير محدد'}</td>
+            <td>${o.amount} ${o.currency}</td>
+            <td>${o.payment_method}</td>
+            <td>
+              <select onchange="updateOrderStatus(${o.id}, this.value)">
+                <option value="pending" ${o.payment_status === 'pending' ? 'selected' : ''}>قيد الانتظار</option>
+                <option value="completed" ${o.payment_status === 'completed' ? 'selected' : ''}>مكتمل</option>
+                <option value="cancelled" ${o.payment_status === 'cancelled' ? 'selected' : ''}>ملغي</option>
+              </select>
+            </td>
+            <td>${new Date(o.created_at).toLocaleDateString('ar-SA')}</td>
+            <td>
+              <button class="btn-sm btn-delete" onclick="deleteOrder(${o.id})">حذف</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('فشل في تحميل الطلبات:', err);
+      }
+    }
+
+    async function updateOrderStatus(id, status) {
+      try {
+        await fetch(`/api/orders/${id}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payment_status: status })
+        });
+      } catch (err) {
+        alert('فشل في تحديث الحالة');
+      }
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
+      try {
+        await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+        loadOrders();
+      } catch (err) {
+        alert('فشل في الحذف');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOrders);
+  </script>
+</body>
+</html>

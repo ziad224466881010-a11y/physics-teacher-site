@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرسائل - مدرسة فزياء</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>مدرسة فزياء</span>
+      <a href="/admin/login.html" style="color:#94a3b8;">تسجيل خروج</a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html">📊 الرئيسية</a>
+      <a href="lessons.html">📚 إدارة الدروس</a>
+      <a href="books.html">📖 إدارة الكتب</a>
+      <a href="orders.html">💰 الطلبات والدفع</a>
+      <a href="messages.html" class="active">✉️ الرسائل</a>
+      <a href="settings.html">⚙️ الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      أ. فاطمة - مدرسة فزياء
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1>رسائل التواصل</h1>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <td>الاسم</td>
+            <td>البريد الإلكتروني</td>
+            <td>الهاتف</td>
+            <td>الرسالة</td>
+            <td>الحالة</td>
+            <td>التاريخ</td>
+            <td>الإجراء</td>
+          </tr>
+        </thead>
+        <tbody id="messagesTableBody">
+          <!-- يتم تحميل البيانات هنا -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function loadMessages() {
+      try {
+        const res = await fetch('/api/contact');
+        const messages = await res.json();
+        const tbody = document.getElementById('messagesTableBody');
+        tbody.innerHTML = messages.map((m, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${m.name}</td>
+            <td>${m.email || '-'}</td>
+            <td>${m.phone || '-'}</td>
+            <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.message}</td>
+            <td>
+              <span class="badge ${m.is_read ? 'badge-completed' : 'badge-pending'}">
+                ${m.is_read ? 'مقروءة' : 'جديدة'}
+              </span>
+            </td>
+            <td>${new Date(m.created_at).toLocaleDateString('ar-SA')}</td>
+            <td>
+              <button class="btn-sm btn-edit" onclick="markRead(${m.id})">تحديد كمقروءة</button>
+              <button class="btn-sm btn-delete" onclick="deleteMessage(${m.id})">حذف</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('فشل في تحميل الرسائل:', err);
+      }
+    }
+
+    async function markRead(id) {
+      try {
+        await fetch(`/api/contact/${id}/read`, { method: 'PUT' });
+        loadMessages();
+      } catch (err) {
+        alert('فشل في التحديث');
+      }
+    }
+
+    async function deleteMessage(id) {
+      if (!confirm('هل أنت متأكد من حذف هذه الرسالة؟')) return;
+      try {
+        await fetch(`/api/contact/${id}`, { method: 'DELETE' });
+        loadMessages();
+      } catch (err) {
+        alert('فشل في الحذف');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMessages);
+  </script>
+</body>
+</html>

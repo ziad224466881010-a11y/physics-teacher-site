@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - مدرسة فزياء</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>مدرسة فزياء</span>
+      <a href="/admin/login.html" style="color:#94a3b8;">تسجيل خروج</a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="active">📊 الرئيسية</a>
+      <a href="lessons.html">📚 إدارة الدروس</a>
+      <a href="books.html">📖 إدارة الكتب</a>
+      <a href="orders.html">💰 الطلبات والدفع</a>
+      <a href="messages.html">✉️ الرسائل</a>
+      <a href="settings.html">⚙️ الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      أ. فاطمة - مدرسة فزياء
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1>لوحة التحكم</h1>
+      <div class="user-info">مرحباً، مدير الموقع</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <h3 id="statLessons">-</h3>
+          <p>درس</p>
+        </div>
+        <div style="font-size:2rem;">📚</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <h3 id="statBooks">-</h3>
+          <p>كتاب</p>
+        </div>
+        <div style="font-size:2rem;">📖</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <h3 id="statOrders">-</h3>
+          <p>طلب</p>
+        </div>
+        <div style="font-size:2rem;">💰</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <h3 id="statMessages">-</h3>
+          <p>رسالة جديدة</p>
+        </div>
+        <div style="font-size:2rem;">✉️</div>
+      </div>
+    </div>
+
+    <div style="max-width:800px;margin:0 auto;">
+      <div class="form-card">
+        <h2>إجراءات سريعة</h2>
+        <div class="btn-group" style="flex-wrap:wrap;">
+          <a href="lessons.html" class="btn btn-primary" style="margin-bottom:10px;">إضافة درس جديد</a>
+          <a href="books.html" class="btn btn-primary" style="margin-bottom:10px;">إضافة كتاب جديد</a>
+          <a href="orders.html" class="btn btn-primary" style="margin-bottom:10px;">عرض الطلبات</a>
+          <a href="messages.html" class="btn btn-primary" style="margin-bottom:10px;">عرض الرسائل</a>
+          <a href="settings.html" class="btn btn-primary" style="margin-bottom:10px;">تعديل الإعدادات</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadStats() {
+      try {
+        const [lessonsRes, booksRes, ordersRes, messagesRes] = await Promise.all([
+          fetch('/api/lessons'),
+          fetch('/api/books'),
+          fetch('/api/orders'),
+          fetch('/api/contact')
+        ]);
+
+        const lessons = await lessonsRes.json();
+        const books = await booksRes.json();
+        const orders = await ordersRes.json();
+        const messages = await messagesRes.json();
+
+        document.getElementById('statLessons').textContent = lessons.length;
+        document.getElementById('statBooks').textContent = books.length;
+        document.getElementById('statOrders').textContent = orders.length;
+        document.getElementById('statMessages').textContent = messages.length;
+      } catch (err) {
+        console.error('فشل في تحميل الإحصائيات:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadStats);
+  </script>
+</body>
+</html>

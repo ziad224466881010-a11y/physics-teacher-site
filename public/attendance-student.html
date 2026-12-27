@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل حضور الطالب - أ. هبة الأحمدي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <style>
+    :root{--bg:#0b1020;--card:#151d3b;--line:rgba(255,255,255,.1);--text:#eef2ff;--muted:#a8b3d6;--p:#6c8cff;--ok:#34d399;--bad:#fb7185}
+    *{box-sizing:border-box} body{margin:0;font-family:'Cairo',sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,#24306a 0%,var(--bg) 60%),var(--bg);color:var(--text);min-height:100vh}
+    .wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+    h1{margin:0 0 4px;font-size:1.7rem}.sub{color:var(--muted);margin:0 0 20px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+    label{display:block;margin-bottom:6px;font-weight:700;font-size:.92rem}
+    .input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0f1630;color:var(--text);font-family:inherit;font-size:.95rem}
+    .field{margin-bottom:12px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn{padding:12px 16px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--p),#8b5cf6);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
+    .btn-block{width:100%}
+    .btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+    .msg{min-height:1.2em;margin:10px 0 0;font-size:.92rem;color:var(--muted)}
+    .msg.ok{color:#6ee7b7}.msg.err{color:#fda4af}
+    #reader{width:100%;max-width:420px;margin:0 auto}
+    .scan-area{display:flex;flex-direction:column;align-items:center;gap:10px}
+    .status-box{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-top:12px}
+    .who{color:#c7d2fe;font-weight:700}
+    .hidden{display:none !important}
+    .tabs{display:flex;gap:8px;margin-bottom:16px}
+    .tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;font-weight:700;cursor:pointer}
+    .tab.active{background:rgba(108,140,255,.14);color:#c7d2fe;border-color:rgba(108,140,255,.3)}
+    .note{padding:12px;border-radius:12px;background:rgba(108,140,255,.08);border:1px solid rgba(108,140,255,.2);color:#dbe4ff;font-size:.9rem;margin-top:10px}
+    @media (max-width:640px){.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>تسجيل الحضور</h1>
+    <p class="sub">أ. هبة الأحمدي — فيزياء. أنشئ حسابك وسجّل دخولك. مسح QR يستخدم فقط عند تسجيل الحضور في الحصة عندما تعرضه المعلمة.</p>
+
+    <div class="card" id="authCard">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">تسجيل الدخول</button>
+        <button class="tab" data-tab="register">حساب جديد</button>
+      </div>
+      <form id="loginForm">
+        <div class="row">
+          <div class="field"><label>رقم الهاتف</label><input id="loginPhone" class="input" type="tel" placeholder="01xxxxxxxxx" required></div>
+          <div class="field"><label>كلمة المرور</label><input id="loginPass" class="input" type="password" required></div>
+        </div>
+        <button class="btn btn-block" type="submit">دخول</button>
+        <p id="loginMsg" class="msg"></p>
+      </form>
+      <form id="registerForm" class="hidden">
+        <div class="field"><label>اسم الطالب (رباعي)</label><input id="regName" class="input" required placeholder="الاسم رباعي بالكامل (4 أسماء)"></div>
+        <div class="row">
+          <div class="field"><label>رقم الهاتف</label><input id="regPhone" class="input" type="tel" placeholder="01xxxxxxxxx" required></div>
+          <div class="field"><label>كلمة المرور</label><input id="regPass" class="input" type="password" required></div>
+        </div>
+        <div class="field">
+          <label>الصف الدراسي</label>
+          <select id="regGrade" class="input" required>
+            <option value="">اختر الصف</option>
+            <option value="تانية ثانوي عام">تانية ثانوي عام — 350 جنيه</option>
+            <option value="تانية ثانوي بكالوريا">تانية ثانوي بكالوريا — 500 جنيه</option>
+            <option value="تالتة ثانوي عام">تالتة ثانوي عام — 500 جنيه</option>
+          </select>
+        </div>
+        <button class="btn btn-block" type="submit">إنشاء حساب وتسجيل</button>
+        <p id="regMsg" class="msg"></p>
+      </form>
+    </div>
+
+    <div class="card hidden" id="scanCard">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <div>مسجل باسم: <span class="who" id="who"></span></div>
+        <button class="btn btn-ghost" id="logoutBtn" type="button">خروج</button>
+      </div>
+      <div class="note" style="margin-top:0;margin-bottom:12px">✅ تم تسجيل الدخول بنجاح. هذه هي القائمة الرئيسية لحسابك.</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+        <a href="#hwCard" style="text-decoration:none;background:rgba(108,140,255,.12);border:1px solid rgba(108,140,255,.25);color:#c7d2fe;padding:14px;border-radius:12px;text-align:center;font-weight:700">📚 الواجبات</a>
+        <button class="btn btn-ghost" id="goScanBtn" type="button" style="padding:14px">📷 تسجيل حضور QR</button>
+        <a href="/" style="text-decoration:none;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#eef2ff;padding:14px;border-radius:12px;text-align:center;font-weight:700">🏠 الصفحة الرئيسية</a>
+      </div>
+      <div id="scanSection" class="hidden">
+        <button class="btn btn-block" id="startScanBtn" type="button" style="margin-bottom:12px">تشغيل الكاميرا لمسح QR</button>
+        <div class="scan-area hidden" id="scanArea">
+          <div id="reader"></div>
+          <p class="muted" style="margin:0;text-align:center">وجّه الكاميرا نحو كود QR المعروض من المعلمة.</p>
+        </div>
+        <div class="status-box">
+          <div><strong>آخر نتيجة:</strong></div>
+          <p id="scanMsg" class="msg">لم يتم المسح بعد.</p>
+        </div>
+        <div class="note">الكود يتغير كل 5 ثوانٍ. إذا ظهرت رسالة انتهاء الصلاحية، امسح الكود الجديد الظاهر على شاشة المعلمة.</div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="hwCard">
+      <h2 style="margin:0 0 12px;font-size:1.2rem">الواجبات المطلوبة</h2>
+      <div id="hwList" class="muted">جارٍ تحميل الواجبات...</div>
+    </div>
+
+    <div class="card hidden" id="payCard">
+      <h2 style="margin:0 0 12px;font-size:1.2rem">الاشتراك الشهري والدفع</h2>
+      <div id="payInfo" class="muted" style="margin-bottom:12px">جارٍ التحميل...</div>
+      <div class="row">
+        <div class="field"><label>الشركة/المحفظة التي تم الدفع منها</label>
+          <select id="payCompany" class="input">
+            <option value="اتصالات">اتصالات</option><option value="فودافون">فودافون</option><option value="أورنج">أورنج</option><option value="WE">WE</option>
+          </select>
+        </div>
+        <div class="field"><label>آخر 4 أرقام من رقم الهاتف الذي تم الدفع منه</label><input id="payLast4" class="input" maxlength="4" placeholder="1234"></div>
+      </div>
+      <div class="field"><label>طريقة الدفع</label>
+        <select id="payMethod" class="input">
+          <option value="اتصالات كاش">اتصالات كاش (محفظة المدرسة: 01200528292)</option>
+          <option value="نقدًا">نقدًا</option>
+        </select>
+      </div>
+      <button class="btn btn-block" id="payBtn" type="button">إرسال طلب تأكيد الدفع</button>
+      <p id="payMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script>
+    const STORAGE = 'heba_student_session';
+    let student = null;
+    let scanner = null;
+    let lastScan = '';
+    let lastScanAt = 0;
+
+    function $(id){ return document.getElementById(id); }
+    function setMsg(id, text, ok){ const el=$(id); el.textContent=text; el.className='msg ' + (ok===true?'ok':ok===false?'err':''); }
+    function saveSession(){ localStorage.setItem(STORAGE, JSON.stringify(student)); }
+    function loadSession(){ try { student = JSON.parse(localStorage.getItem(STORAGE)); } catch { student = null; } }
+    function clearSession(){ student=null; localStorage.removeItem(STORAGE); }
+
+    async function loadHomework(){
+      const box = $('hwList');
+      box.innerHTML = 'جارٍ تحميل الواجبات...';
+      try {
+        const r = await fetch('/api/attendance/homework/list', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phone: student.phone, password: student.password }) });
+        const data = await r.json();
+        if(!r.ok || !data.ok) throw new Error(data.error || 'تعذر التحميل');
+        const items = data.homework || [];
+        if(!items.length){ box.innerHTML = '<span class="muted">لا توجد واجبات حالياً.</span>'; return; }
+        box.innerHTML = items.map(h => {
+          const dueText = h.due_at ? new Date(h.due_at).toLocaleString('ar-EG') : (h.due_date || '—');
+          const closed = !!h.closed;
+          const submitted = !!h.submitted;
+          let action = '';
+          if (submitted) action = '<span style="color:#6ee7b7;font-weight:700">✅ تم التسليم</span>';
+          else if (closed) action = '<span style="color:#fda4af;font-weight:700">⛔ انتهى الموعد</span>';
+          else action = `<button class="btn" style="padding:8px 12px;font-size:.85rem" onclick="submitHw(${h.id})">تسليم الواجب</button>`;
+          return `
+          <div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
+              <div style="font-weight:700">${h.title}</div>
+              ${action}
+            </div>
+            <div class="muted" style="font-size:.9rem">${h.description || ''}</div>
+            <div style="font-size:.85rem;color:#c7d2fe;margin-top:4px">من صفحة: ${h.from_lesson || '—'} ${h.to_lesson ? ' | إلى صفحة: ' + h.to_lesson : ''}</div>
+            <div style="font-size:.85rem;color:#fcd34d;margin-top:4px">آخر موعد: ${dueText} ${closed ? '(مغلق)' : (h.due_at ? '(مفتوح)' : '')}</div>
+            ${h.image_path ? `<div style="margin-top:8px"><a href="${h.image_path}" target="_blank"><img src="${h.image_path}" alt="صورة الواجب" style="max-width:220px;border-radius:10px;border:1px solid rgba(255,255,255,.1)"></a></div>` : ''}
+            <div id="hwmsg-${h.id}" class="msg"></div>
+          </div>`;
+        }).join('');
+      } catch(e) { box.innerHTML = '<span class="muted">تعذر تحميل الواجبات.</span>'; }
+    }
+
+    window.submitHw = async (homeworkId) => {
+      const msgEl = document.getElementById('hwmsg-' + homeworkId);
+      if (msgEl) { msgEl.textContent = 'جارٍ التسليم...'; msgEl.className='msg'; }
+      try {
+        const r = await fetch('/api/attendance/homework/submit', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phone: student.phone, password: student.password, homeworkId }) });
+        const data = await r.json();
+        if(!r.ok || !data.ok) throw new Error(data.error || 'فشل التسليم');
+        if (msgEl) { msgEl.textContent = data.message; msgEl.className='msg ok'; }
+        loadHomework();
+      } catch(e) {
+        if (msgEl) { msgEl.textContent = e.message; msgEl.className='msg err'; }
+      }
+    };
+
+    async function loadPayment(){
+      const box = $('payInfo');
+      try {
+        const r = await fetch('/api/attendance/payment-status?phone=' + encodeURIComponent(student.phone) + '&password=' + encodeURIComponent(student.password) + '&month=' + encodeURIComponent(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')));
+        const data = await r.json();
+        if(!r.ok || !data.ok) throw new Error(data.error||'خطأ');
+        const p = data.payment;
+        const status = p.status === 'paid' ? '<span style="color:#6ee7b7;font-weight:700">مدفوع ✅</span>' : p.status === 'pending' ? '<span style="color:#fcd34d;font-weight:700">بانتظار تأكيد المدرسة ⏳</span>' : '<span style="color:#fda4af;font-weight:700">غير مدفوع</span>';
+        box.innerHTML = `الصف: <b>${data.grade||'—'}</b> | المصروفات: <b>${data.amount||0} جنيه</b> | الحالة: ${status}` + (p.note ? `<div class="muted" style="margin-top:6px">بيانات التحويل: ${p.note}</div>` : '');
+      } catch(e) { box.innerHTML = '<span class="muted">تعذر تحميل حالة الدفع.</span>'; }
+    }
+
+    function showScan(){
+      $('authCard').classList.add('hidden');
+      $('scanCard').classList.remove('hidden');
+      $('hwCard').classList.remove('hidden');
+      $('payCard').classList.remove('hidden');
+      $('who').textContent = `${student.name} (${student.phone})${student.grade ? ' - ' + student.grade : ''}`;
+      loadHomework();
+      loadPayment();
+    }
+    function showAuth(){
+      $('scanCard').classList.add('hidden');
+      $('hwCard').classList.add('hidden');
+      $('payCard').classList.add('hidden');
+      $('authCard').classList.remove('hidden');
+      stopScanner();
+      const scanArea = $('scanArea');
+      const scanSection = $('scanSection');
+      if (scanArea) scanArea.classList.add('hidden');
+      if (scanSection) scanSection.classList.add('hidden');
+      const btn = $('startScanBtn');
+      if (btn) btn.textContent = 'تشغيل الكاميرا لمسح QR';
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        const which = tab.dataset.tab;
+        $('loginForm').classList.toggle('hidden', which !== 'login');
+        $('registerForm').classList.toggle('hidden', which !== 'register');
+      });
+    });
+
+    $('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('regName').value.trim();
+      const phone = $('regPhone').value.trim();
+      const password = $('regPass').value.trim();
+      const grade = $('regGrade').value;
+      if (name.split(/\s+/).filter(Boolean).length < 4) { setMsg('regMsg', 'اكتب الاسم رباعي بالكامل (4 أسماء).', false); return; }
+      setMsg('regMsg', 'جارٍ إنشاء الحساب...');
+      try {
+        const r = await fetch('/api/attendance/student/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, phone, password, grade}) });
+        const data = await r.json();
+        if(!r.ok || !data.ok) throw new Error(data.error || 'فشل التسجيل');
+        student = { ...data.student, password }; // store password locally for auto checkin (demo)
+        saveSession();
+        setMsg('regMsg', 'تم إنشاء الحساب. جارٍ تحويلك للصفحة الرئيسية...', true);
+        setTimeout(() => { window.location.href = '/main.html'; }, 700);
+      } catch(err) { setMsg('regMsg', err.message, false); }
+    });
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = $('loginPhone').value.trim();
+      const password = $('loginPass').value.trim();
+      setMsg('loginMsg', 'جارٍ تسجيل الدخول...');
+      try {
+        const r = await fetch('/api/attendance/student/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({phone, password}) });
+        const data = await r.json();
+        if(!r.ok || !data.ok) throw new Error(data.error || 'فشل الدخول');
+        student = { ...data.student, password };
+        saveSession();
+        setMsg('loginMsg', 'تم الدخول. جارٍ تحويلك للصفحة الرئيسية...', true);
+        setTimeout(() => { window.location.href = '/main.html'; }, 500);
+      } catch(err) { setMsg('loginMsg', err.message, false); }
+    });
+
+    $('logoutBtn').addEventListener('click', () => { clearSession(); showAuth(); });
+
+    async function onScanSuccess(decodedText) {
+      const now = Date.now();
+      if (decodedText === lastScan && (now - lastScanAt) < 8000) return; // avoid spam
+      lastScan = decodedText; lastScanAt = now;
+      let payload;
+      try { payload = JSON.parse(decodedText); } catch { setMsg('scanMsg', 'الكود غير معروف.', false); return; }
+      if (!payload.t || !payload.m || !payload.s) { setMsg('scanMsg', 'كود QR غير صالح.', false); return; }
+      setMsg('scanMsg', 'جارٍ تسجيل الحضور...');
+      try {
+        const r = await fetch('/api/attendance/checkin', {
+          method: 'POST', headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify({ phone: student.phone, password: student.password, token: payload.t, monthKey: payload.m, sessionNumber: payload.s })
+        });
+        const data = await r.json();
+        if(!r.ok || !data.ok) throw new Error(data.error || 'فشل التسجيل');
+        setMsg('scanMsg', data.message, true);
+        if (navigator.vibrate) navigator.vibrate(120);
+      } catch(err) {
+        setMsg('scanMsg', err.message, false);
+      }
+    }
+
+    function startScanner(){
+      if (scanner) return;
+      const config = { fps: 10, qrbox: { width: 220, height: 220 }, rememberLastUsedCamera: true, supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA] };
+      scanner = new Html5QrcodeScanner("reader", config, false);
+      scanner.render(onScanSuccess, () => {});
+    }
+    async function stopScanner(){
+      if (!scanner) return;
+      try { await scanner.clear(); } catch {}
+      scanner = null;
+    }
+
+    $('goScanBtn').addEventListener('click', () => {
+      $('scanSection').classList.toggle('hidden');
+    });
+    $('payBtn').addEventListener('click', async () => {
+      setMsg('payMsg','جارٍ الإرسال...');
+      try {
+        const r = await fetch('/api/attendance/payment-request', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ phone: student.phone, password: student.password, monthKey: new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'), method: $('payMethod').value, company: $('payCompany').value, last4: $('payLast4').value.trim() })
+        });
+        const data = await r.json();
+        if(!r.ok || !data.ok) throw new Error(data.error || 'فشل');
+        setMsg('payMsg', data.message, true);
+        loadPayment();
+      } catch(e) { setMsg('payMsg', e.message, false); }
+    });
+
+    $('startScanBtn').addEventListener('click', async () => {
+      const area = $('scanArea');
+      if (area.classList.contains('hidden')) {
+        area.classList.remove('hidden');
+        $('startScanBtn').textContent = 'إيقاف الكاميرا';
+        await startScanner();
+      } else {
+        await stopScanner();
+        area.classList.add('hidden');
+        $('startScanBtn').textContent = 'تشغيل الكاميرا لمسح QR';
+      }
+    });
+
+    loadSession();
+    if (student && student.phone && student.password) { showScan(); } else { showAuth(); }
+  </script>
+</body>
+</html>

@@ -18,9 +18,9 @@ function authenticateToken(req, res, next) {
 }
 
 // تسجيل الدخول
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   const { username, password } = req.body;
-  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+  const user = await db.prepare('SELECT * FROM users WHERE username = ?').get(username);
 
   if (!user) return res.status(401).json({ error: 'اسم المستخدم غير صحيح' });
 
@@ -38,18 +38,18 @@ router.post('/login', (req, res) => {
 });
 
 // تسجيل خروج
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
   res.clearCookie('token');
   res.json({ message: 'تم تسجيل الخروج' });
 });
 
 // التحقق من حالة المصادقة
-router.get('/me', authenticateToken, (req, res) => {
+router.get('/me', authenticateToken, async (req, res) => {
   res.json({ user: req.user });
 });
 
 // تسجيل مستخدم جديد (للمدرسين فقط)
-router.post('/register', authenticateToken, (req, res) => {
+router.post('/register', authenticateToken, async (req, res) => {
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'غير مصرح بإنشاء حسابات' });
   }
@@ -62,7 +62,7 @@ router.post('/register', authenticateToken, (req, res) => {
   try {
     const bcrypt = require('bcryptjs');
     const hash = bcrypt.hashSync(password, 10);
-    db.prepare('INSERT INTO users (username, password, role) VALUES (?, ?, ?)')
+    await db.prepare('INSERT INTO users (username, password, role) VALUES (?, ?, ?)')
       .run(username, hash, role || 'teacher');
     res.json({ message: 'تم إنشاء الحساب بنجاح' });
   } catch (err) {

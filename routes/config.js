@@ -4,13 +4,13 @@ const db = require('../db');
 const { authenticateToken } = require('./auth');
 
 // جلب إعدادات الموقع (للجميع)
-router.get('/', (req, res) => {
-  const config = db.prepare('SELECT * FROM config WHERE id = 1').get();
+router.get('/', async (req, res) => {
+  const config = await db.prepare('SELECT * FROM config WHERE id = 1').get();
   res.json(config || {});
 });
 
 // تحديث إعدادات الموقع (للمشرفين فقط)
-router.put('/', authenticateToken, (req, res) => {
+router.put('/', authenticateToken, async (req, res) => {
   const {
     school_name, school_teacher, email, whatsapp,
     instagram, tiktok, paypal_email,
@@ -18,7 +18,7 @@ router.put('/', authenticateToken, (req, res) => {
     zain_cash_number, bank_account
   } = req.body;
 
-  db.prepare(`
+  await db.prepare(`
     UPDATE config SET
       school_name = ?, school_teacher = ?, email = ?, whatsapp = ?,
       instagram = ?, tiktok = ?, paypal_email = ?,

@@ -7,8 +7,8 @@ function monthKeyNow() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-router.get('/settings', (req, res) => {
-  const rows = db.prepare('SELECT key, value FROM settings').all();
+router.get('/settings', async (req, res) => {
+  const rows = await db.prepare('SELECT key, value FROM settings').all();
   const obj = {};
   rows.forEach(r => {
     if (r.key === 'payment_methods') {
@@ -18,12 +18,12 @@ router.get('/settings', (req, res) => {
   res.json({ ok: true, settings: obj });
 });
 
-router.get('/homework', (req, res) => {
+router.get('/homework', async (req, res) => {
   const monthKey = String(req.query.month || monthKeyNow());
   const grade = req.query.grade ? String(req.query.grade) : null;
   const rows = grade
-    ? db.prepare(`SELECT * FROM homework WHERE (month_key=? OR month_key IS NULL OR month_key='') AND (grade=? OR grade IS NULL OR grade='') ORDER BY created_at DESC`).all(monthKey, grade)
-    : db.prepare("SELECT * FROM homework WHERE month_key=? OR month_key IS NULL OR month_key='' ORDER BY created_at DESC").all(monthKey);
+    ? await db.prepare(`SELECT * FROM homework WHERE (month_key=? OR month_key IS NULL OR month_key='') AND (grade=? OR grade IS NULL OR grade='') ORDER BY created_at DESC`).all(monthKey, grade)
+    : await db.prepare("SELECT * FROM homework WHERE month_key=? OR month_key IS NULL OR month_key='' ORDER BY created_at DESC").all(monthKey);
   res.json({ ok: true, monthKey, homework: rows });
 });
 
